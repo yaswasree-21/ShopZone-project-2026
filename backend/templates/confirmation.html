@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Confirmation - ShopZone</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+          rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="confirmation-container">
+
+        <div class="success-icon">
+            <span class="material-icons">check_circle</span>
+        </div>
+
+        <h1>Order Placed Successfully!</h1>
+
+        <p class="success-message">
+            Thank you for shopping with ShopZone, {{ name }}.
+        </p>
+
+        <p class="confirmation-text">
+            Your order has been received successfully.
+            We will deliver your products to the address below.
+        </p>
+
+        <div class="confirmation-card">
+
+            <h2>
+                <span class="material-icons">local_shipping</span>
+                Delivery Details
+            </h2>
+
+            <div class="detail-row">
+                <span>Name</span>
+                <strong>{{ name }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Phone Number</span>
+                <strong>{{ phone }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Address</span>
+                <strong>{{ address }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>City</span>
+                <strong>{{ city }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Pin Code</span>
+                <strong>{{ pincode }}</strong>
+            </div>
+
+            <hr>
+
+            <div class="total-row">
+                <span>Order Total</span>
+                <strong>₹{{ "%.2f"|format(cart_total) }}</strong>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('home') }}" class="continue-button">
+            Continue Shopping
+        </a>
+
+        <p class="footer-message">
+            Thank you for choosing ShopZone!
+        </p>
+
+    </div>
+
+</body>
+</html>

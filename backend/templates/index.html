@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>   
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <link rel="icon" href="{{ url_for('static', filename='images/logo.jpg') }}">
+        <title>ShopZone</title>
+        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+        <script src="{{ url_for('static', filename='script.js') }}"></script>
+    </head>
+    <body>
+        <header>
+            <div class="logo">
+                <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="shopzone logo" >
+                <h1 style="color: rgb(135, 6, 135); font-family: 'Arial', sans-serif;">ShopZone</h1>
+                <form class="search-bar" method="GET"
+                    action="{{ url_for('search_products') }}">
+
+                    <input type="text"
+                        name="q"
+                        placeholder="Search products..."
+                        required>
+
+                    <button type="submit">
+                        <span class="material-icons">search</span>
+                    </button>
+
+                </form>
+                 <div class="profile-cart">
+                    <a href="{{ url_for('profile') }}"><span class="material-icons">account_circle</span>Profile</a>
+                    <a href="{{ url_for('cart') }}"><span class="material-icons">shopping_cart</span>Cart</a>
+                 </div>
+                 <div class="login-button">
+
+                    {% if session.get("user_id") %}
+
+                        <a href="{{ url_for('logout') }}">Logout</a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('login') }}">Login</a>
+
+                    {% endif %}
+  
+                 </div>
+             </div>
+           <div class="nav-bar">
+                <div class="categories">
+               <a href="{{ url_for('home') }}"
+                  class="{% if active == 'home' %}active{% endif %}">For You</a>
+
+                <a href="{{ url_for('clothing') }}"
+                class="{% if active == 'clothing' %}active{% endif %}">
+                Clothing
+                </a>
+                <a href="{{url_for('electronics')}}" class="{% if active == 'electronics' %}active{% endif %}">Electronics</a>
+                <a href="#">Home & Kitchen</a>
+                <a href="#">Books</a>
+                <a href="#">Sports</a>
+                <a href="#">Toys</a>
+                <a href="{{url_for('footwear')}}" class="{% if active == 'footwear' %}active{% endif %}">Footwear</a>
+                <a href="#">Beauty</a>
+                <a href="#">More</a>
+                </div>
+                <div class="location">
+
+                    <a href="#" onclick="openAddressDrawer(event)">
+                        <span class="material-icons">location_on</span>
+                        Select delivery location
+                        <span class="material-icons">chevron_right</span>
+                    </a>
+
+                    {% if selected_address %}
+
+                        <p class="selected-address">
+
+                            {{ selected_address.address_type }},
+                            {{ selected_address.address }},
+                            {{ selected_address.city }},
+                            {{ selected_address.pincode }}
+
+                        </p>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </header>
+        <div class="products">
+
+             {% for product in products %}
+
+            <div class="product-card">
+                <img src="{{ url_for('static', filename=product.image) }}"
+                alt="{{ product.name }}">
+                <h3>{{ product.name }}</h3>
+                <p>₹{{ product.price }}</p>
+                {% if product.stock > 0 %}
+                    <p>Only {{ product.stock }} left</p>
+                {% else %}
+                    <p>Out of Stock</p>
+                {% endif %}
+                <p>{{ product.description }}</p>
+                {% if product.stock > 0 %}
+
+                    <button onclick="addToCart({{ product.id }})">
+                        Add to Cart
+                    </button>
+
+                {% else %}
+
+                    <button disabled>
+                        Out of Stock
+                    </button>
+
+                {% endif %}
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <p>Welcome to ShopZone!</p>
+        <!-- Background overlay -->
+            <div id="addressOverlay"
+                class="address-overlay"
+                onclick="closeAddressDrawer()">
+            </div>
+
+
+            <!-- Delivery Address Sidebar -->
+            <div id="addressDrawer" class="address-drawer">
+
+                <div class="drawer-header">
+
+                    <h2>Select Delivery Address</h2>
+
+                    <button onclick="closeAddressDrawer()">
+                        &times;
+                    </button>
+
+                </div>
+
+
+                <div class="drawer-content">
+
+                    {% if session.get("user_id") %}
+
+                        {% if addresses %}
+
+                            {% for address in addresses %}
+
+                                <div class="delivery-address-card"
+                                    onclick="selectAddress(this)">
+
+                                    <h3>{{ address.address_type }}</h3>
+
+                                    <p><strong>{{ address.full_name }}</strong></p>
+
+                                    <p>{{ address.phone }}</p>
+
+                                    <p>
+                                        {{ address.address }},
+                                        {{ address.city }},
+                                        {{ address.pincode }}
+                                    </p>
+
+                                    <form method="POST"
+                                        action="{{ url_for('select_delivery_address', address_id=address.id) }}"
+                                        class="select-address-form">
+                                    </form>
+
+                                </div>
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p>You haven't saved any addresses yet.</p>
+
+                            <a href="{{ url_for('profile', section='addresses') }}">
+                                Add New Address
+                            </a>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <p>Please login to view your saved addresses.</p>
+
+                        <a href="{{ url_for('login') }}">Login</a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+    </body>
+</html>

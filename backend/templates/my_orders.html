@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>ShopZone - My Orders</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>My Orders</h1>
+
+    {% if orders %}
+
+        {% for order in orders %}
+            <a href="{{ url_for('view_order', order_id=order.id) }}" class="order-link">
+                <div class="order">
+
+                    <h2>Order #{{ order.id }}</h2>
+
+
+                    {% for item in order["items"] %}
+
+                        <div class="orders-item">
+
+                            <img
+                                src="{{ url_for('static', filename=item.image) }}"
+                                width="100"
+                                alt="{{ item.name }}"
+                            >
+
+                            <div>
+
+                                <p>
+                                    <strong>{{ item.name }}</strong>
+                                </p>
+
+                                <p>
+                                    Quantity: {{ item.quantity }}
+                                </p>
+
+                                <p>
+                                    Price: ₹{{ item.price }}
+                                </p>
+                                <p>
+                                    status: {{ order.status }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </a> 
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <h2>No orders yet.</h2>
+
+        <a href="{{ url_for('home') }}">
+            Continue Shopping
+        </a>
+
+    {% endif %}
+
+</body>
+
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopZone - Add Address</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <details>
+    <summary>+ Add New Address</summary>
+
+    <form method="POST" action="{{ url_for('my_addresses') }}">
+
+        <label>Address Type:</label>
+        <select name="address_type" required>
+            <option value="Home">Home</option>
+            <option value="Office">Office</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <br><br>
+
+        <label>Full Name:</label>
+        <input type="text" name="full_name" required>
+
+        <br><br>
+
+        <label>Phone:</label>
+        <input type="text" name="phone" required>
+
+        <br><br>
+
+        <label>Address:</label>
+        <textarea name="address" required></textarea>
+
+        <br><br>
+
+        <label>City:</label>
+        <input type="text" name="city" required>
+
+        <br><br>
+
+        <label>Pincode:</label>
+        <input type="text" name="pincode" required>
+
+        <br><br>
+
+        <button type="submit">Save Address</button>
+
+    </form>
+</details>
+
+</body>
+</html>

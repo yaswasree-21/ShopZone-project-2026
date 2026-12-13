@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Shopping Cart</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+         <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    </head>
+    <body>
+        <h1>Your Cart</h1>
+
+{% if products %}
+
+<div class="total-balance">
+
+    <div class="cart-container">
+
+        {% for product in products %}
+
+        <div class="cart-items">
+
+            <div class="cart-item">
+                <img src="{{ url_for('static', filename=product.image) }}"
+                     alt="{{ product.name }}"
+                     width="150"
+                     height="150">
+            </div>
+
+            <div class="cart-item-details">
+                <p>{{ product.name }}</p>
+                <p>₹{{ product.price }}</p>
+                <p>Stock: {{ product.stock }}</p>
+
+                <p>
+                    <strong>
+                        Product Total: ₹{{ product.total }}
+                    </strong>
+                </p>
+            </div>
+
+            <div class="side_controls">
+
+                <a href="{{ url_for('remove_from_cart', product_id=product.id) }}">
+                    <span class="material-icons">delete</span>
+                    Remove
+                </a>
+
+                <div class="quantity_control">
+
+                    <a href="{{ url_for('decrease_quantity', product_id=product.id) }}">
+                        -
+                    </a>
+
+                    <span>{{ product.quantity }}</span>
+
+                    <a href="{{ url_for('increase_quantity', product_id=product.id) }}">
+                        +
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- ORDER SUMMARY -->
+<!-- DELIVERY DETAILS AND ORDER SUMMARY -->
+
+    <div class="cart-summary">
+
+        <h3>Delivery Address</h3>
+
+        {% if selected_address %}
+
+        <form action="{{ url_for('checkout') }}" method="POST">
+
+            <label>Full Name:</label>
+            <input type="text"
+                name="full_name"
+                value="{{ selected_address.full_name }}"
+                required>
+
+            <label>Phone Number:</label>
+            <input type="tel"
+                name="phone_number"
+                value="{{ selected_address.phone }}"
+                required>
+
+            <label>Address:</label>
+            <textarea name="address" required>{{ selected_address.address }}</textarea>
+
+            <label>City:</label>
+            <input type="text"
+                name="city"
+                value="{{ selected_address.city }}"
+                required>
+
+            <label>Pin Code:</label>
+            <input type="text"
+                name="pincode"
+                value="{{ selected_address.pincode }}"
+                required>
+
+            <hr>
+
+            <h3>Order Summary</h3>
+
+            <p>
+                Cart Total:
+                <strong>₹{{ cart_total }}</strong>
+            </p>
+
+            <button type="submit" class="checkout-button">
+                Place Order
+            </button>
+
+        </form>
+
+        {% else %}
+
+            <p>Please select a delivery address before placing your order.</p>
+
+            <a href="{{ url_for('home') }}">
+                Select Delivery Address
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="empty-cart">
+
+    <span class="material-icons">
+        shopping_cart
+    </span>
+
+    <h2>Your cart is empty</h2>
+
+    <p>Add some products to your cart.</p>
+
+    <a href="{{ url_for('home') }}">
+        Continue Shopping
+    </a>
+
+</div>
+
+{% endif %}
+
+   
+
+    </body>
+</html>

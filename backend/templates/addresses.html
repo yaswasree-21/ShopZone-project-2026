@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>ShopZone - Addresses</title>
+        <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+    </head>
+    <body>
+        <h1>My Addresses</h1>
+        <div class="address-container">
+            <h2>Saved Addresses</h2>
+            {% if addresses %}
+                {% for address in addresses %}
+                    <div class="address-card">
+                        <h3>{{address.address_type}}</h3>
+                        <p><strong>Name:</strong>{{ address.full_name }}</p>
+                        <p><strong>Phone:</strong> {{ address.phone }}</p>
+                        <p>{{address.address}}</p>
+                        <p>{{address.city}}-{{address.pincode}}</p>
+                        {% if address.is_default == 1 %}
+                            <p>Default Address</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No addresses saved.</p>
+            {% endif %}
+            <br>
+            <a href="{{ url_for('profile') }}">Back to Profile</a>
+                        
+        </div>
+    </body>
+</html>
