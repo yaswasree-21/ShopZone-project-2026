@@ -25,7 +25,7 @@ def delivery_address_context():
     addresses = []
     selected_address = None
 
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     if user_id:
         cursor.execute(
@@ -52,7 +52,7 @@ def delivery_address_context():
 @app.route("/")
 def home():
 
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     # Get products
     cursor.execute("SELECT * FROM products")
@@ -99,7 +99,7 @@ def search_products():
 
     search = request.args.get("q", "").lower().strip()
 
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     cursor.execute("SELECT * FROM products")
 
@@ -159,7 +159,7 @@ def select_delivery_address(address_id):
     if not user_id:
         return redirect(url_for("login"))
 
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     cursor.execute("""
         SELECT id FROM user_addresses
@@ -182,7 +182,7 @@ def login():
         email = request.form["email"]
         password = request.form["password"]
 
-        cursor = db.cursor(dictionary=True)
+        cursor = mydb.cursor(dictionary=True)
 
         cursor.execute(
             "SELECT * FROM users WHERE email = %s AND password = %s",
@@ -202,10 +202,56 @@ def login():
             return "Invalid email or password"
 
     return render_template("login.html")
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    if request.method == "POST":
+
+        name = request.form["name"]
+        email = request.form["email"]
+        password = request.form["password"]
+        confirm_password = request.form["confirm_password"]
+
+        if password != confirm_password:
+            return render_template(
+                "register.html",
+                error="Passwords do not match!"
+            )
+
+        cursor = mydb.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT * FROM users WHERE email = %s",
+            (email,)
+        )
+
+        existing_user = cursor.fetchone()
+
+        if existing_user:
+            cursor.close()
+            return render_template(
+                "register.html",
+                error="Email already registered!"
+            )
+
+        cursor.execute(
+            """
+            INSERT INTO users (name, email, password)
+            VALUES (%s, %s, %s)
+            """,
+            (name, email, password)
+        )
+
+        mydb.commit()
+        cursor.close()
+
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
 
 @app.route("/clothing")
 def clothing():
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     cursor.execute("SELECT * FROM products WHERE category_id = 1")
 
@@ -217,7 +263,7 @@ def clothing():
 
 @app.route("/electronics")
 def electronics():
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     cursor.execute("SELECT * FROM products WHERE category_id = 2")
 
@@ -228,11 +274,11 @@ def electronics():
     return render_template("index.html", products=products, active='electronics')
 @app.route("/footwear")
 def footwear():
-    cursor=db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     cursor.execute("SELECT * FROM products WHERE category_id=3")
 
-    products=cursor.fetchall()
+    products = cursor.fetchall()
 
     cursor.close()
 
@@ -249,7 +295,7 @@ def add_to_cart(product_id):
     product_id = str(product_id)
 
     # Get product stock
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     cursor.execute(
         "SELECT stock FROM products WHERE id = %s",
@@ -288,7 +334,7 @@ def increase_quantity(product_id):
 
     if product_id in cart:
 
-        cursor = db.cursor(dictionary=True)
+        cursor = mydb.cursor(dictionary=True)
 
         cursor.execute(
             "SELECT stock FROM products WHERE id = %s",
@@ -340,7 +386,7 @@ def cart():
 
     products = []
     cart_total=0
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     for product_id, quantity in cart.items():
 
@@ -388,7 +434,7 @@ def checkout():
         if not cart:
             return "Your cart is empty."
 
-        cursor = db.cursor(dictionary=True)
+        cursor = mydb.cursor(dictionary=True)
 
         cart_total = 0
 
@@ -499,7 +545,7 @@ def my_orders():
     if not user_id:
         return redirect(url_for("login"))
 
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     # Get user's orders
     cursor.execute(
@@ -548,7 +594,7 @@ def view_order(order_id):
 
     # Fetch the selected order belonging to this user
     # and its order items from the database
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
     
         # Get user's orders
     cursor.execute(
@@ -601,7 +647,7 @@ def profile():
     if not user_id:
         return redirect(url_for("login"))
 
-    cursor = db.cursor(dictionary=True)
+    cursor = mydb.cursor(dictionary=True)
 
     # Get user details
     cursor.execute(
@@ -643,7 +689,7 @@ def edit_profile():
         name = request.form["name"]
         email = request.form["email"]
 
-        cursor = db.cursor(dictionary=True)
+        cursor = mydb.cursor(dictionary=True)
 
         # Check duplicate email
         cursor.execute("""
@@ -667,7 +713,7 @@ def edit_profile():
             WHERE id = %s
         """, (name, email, user_id))
 
-        db.commit()
+        mydb.commit()
         cursor.close()
 
         flash("Profile updated successfully!", "success")
@@ -693,7 +739,7 @@ def my_addresses():
         city = request.form["city"]
         pincode = request.form["pincode"]
 
-        cursor = db.cursor()
+        cursor = mydb.cursor()
 
         cursor.execute("""
             INSERT INTO user_addresses
@@ -704,7 +750,7 @@ def my_addresses():
             address, city, pincode
         ))
 
-        db.commit()
+        mydb.commit()
         cursor.close()
 
         return redirect(url_for("profile", section="addresses"))
@@ -718,14 +764,14 @@ def delete_address(address_id):
     if not user_id:
         return redirect(url_for("login"))
 
-    cursor = db.cursor()
+    cursor = mydb.cursor()
 
     cursor.execute("""
         DELETE FROM user_addresses
         WHERE id = %s AND user_id = %s
     """, (address_id, user_id))
 
-    db.commit()
+    mydb.commit()
     cursor.close()
 
     return redirect(url_for("profile", section="addresses"))
@@ -744,7 +790,7 @@ def edit_address(address_id):
     city = request.form["city"]
     pincode = request.form["pincode"]
 
-    cursor = db.cursor()
+    cursor = mydb.cursor()
 
     cursor.execute("""
         UPDATE user_addresses
@@ -766,7 +812,7 @@ def edit_address(address_id):
         user_id
     ))
 
-    db.commit()
+    mydb.commit()
     cursor.close()
 
     return redirect(url_for("profile", section="addresses"))
